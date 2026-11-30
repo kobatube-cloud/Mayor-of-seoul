@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="description" content="Run Seoul for 48 months: build across 25 districts, answer complaints, balance the budget, then win re-election or run for President.">
+<meta name="description" content="Run Seoul for a 4-year term (48 turns): build across 25 districts, answer complaints, balance the budget, then win re-election or run for President.">
 <script>window.ADS_ENABLED=false;</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -106,6 +106,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .ic{width:52px;height:52px}
 .slot em{font-style:normal;color:var(--mute);font-size:13px}
 .hint{color:var(--mute);font-size:15px;margin:12px 0 0}
+.tab.lock{opacity:.45}
+.coach{background:light-dark(#fff4e8,#3a2a1c);border:2px solid var(--acc);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.coach .ch{display:flex;justify-content:space-between;align-items:center;font:15px var(--fd);color:var(--acc)}
+.coach p{margin:6px 0 8px;font-size:16px;line-height:1.5}
+@keyframes tp{0%,100%{box-shadow:0 0 0 0 rgba(255,107,44,.55)}50%{box-shadow:0 0 0 6px rgba(255,107,44,0)}}
+.pulse{animation:tp 1.3s ease-in-out infinite;outline:2px solid var(--acc);outline-offset:1px}
+.next.pulse{outline-offset:3px}
 .list{display:grid;gap:8px;margin-top:12px}
 .bc{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--soft)}
 .bc .ic{width:44px;height:44px}
@@ -158,10 +165,14 @@ input[type=text]{width:100%;font:18px var(--fb);padding:10px 12px;border:0;borde
 .edit .av{width:110px;height:110px}
 .opts2 label{display:block;font:15px var(--fd);color:var(--mute);margin:8px 0 4px}
 .opts2 label:first-child{margin-top:0}
-.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pick button{min-height:36px;min-width:36px;border:0;border-radius:18px;padding:0 10px;font:14px var(--fd);background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
 .pick button.on{box-shadow:inset 0 0 0 3px var(--acc)}
-.pick .sw{padding:0;width:36px}
+.pick .sw{padding:0;width:36px;height:36px;min-height:36px;border-radius:50%}
+.pick .cust{position:relative;display:grid;width:36px;place-items:center;height:36px;border-radius:18px;background:conic-gradient(#f44,#fd3,#4d6,#3cf,#86f,#f4a,#f44);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;overflow:hidden}
+.pick .cust.on{box-shadow:inset 0 0 0 3px var(--acc)}
+.pick .cust span{font-size:15px;filter:drop-shadow(0 0 2px #fff);pointer-events:none}
+.pick .cust input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .pls{display:grid;gap:8px;margin-top:6px}
 .plc{display:block;width:100%;text-align:left;border:0;border-radius:14px;padding:10px 12px;background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;font:14px/1.4 var(--fb)}
 .plc b{display:block;font:18px var(--fd);font-weight:400}
@@ -429,8 +440,9 @@ const TR=[
  ['hard',['Iron Mayor','강철 시장'],['Win an election on Hard','어려움 난이도로 선거 승리']],
  ['album10',['Postcard Collector','엽서 수집가'],['Collect 10 landmarks in your album (across games)','랜드마크 도감 10개 수집 (여러 판 누적)']],
  ['album25',['Seoul Complete','서울 완전 정복'],['Complete the album: all 25 landmarks','랜드마크 도감 25개 모두 수집']]];
-const HAIR=[['Short','짧은 머리'],['Side part','가르마'],['Bob','단발'],['Long','긴 머리'],['Bun','올림머리']],HC=['#2a2320','#6b4226','#a8743a','#9aa0a6'],SK=['#f7d7bb','#e8b48e','#c58a5f'],SU=['#2c3e66','#2b2b30','#6b7280','#b48f62'],ACC=[['Tie','넥타이'],['Scarf','스카프'],['None','없음']],CAS=['#4caf50','#e0705a','#5aa9e6','#f2b632','#9c6ade'];
+const HAIR=[['Short','짧은 머리'],['Side part','가르마'],['Bob','단발'],['Long','긴 머리'],['Bun','올림머리']],HC=['#2a2320','#6b4226','#a8743a','#9aa0a6','#e3c16f'],TC=['#ff6b2c','#d93a3a','#2c4a8a','#2fa35a','#7d5ab5'],SK=['#f7d7bb','#e8b48e','#c58a5f'],SU=['#2c3e66','#2b2b30','#6b7280','#b48f62'],ACC=[['Tie','넥타이'],['Scarf','스카프'],['None','없음']],CAS=['#4caf50','#e0705a','#5aa9e6','#f2b632','#9c6ade'];
 
+const UNL={goal:2,pol:3,stat:3},isLk=k=>S&&UNL[k]!=null&&S.turn<UNL[k];
 let S=null,tab='area',draft,draftName='',draftPledge='bal',draftDiff=1;
 // ── 난이도: 시작 예산, 세수 배율, 기본 지지율 보정, 건설비 배율, 민원 방치 페널티 배율
 const DIFF=[
@@ -449,18 +461,25 @@ function snd(k){if(G.mute)return;try{AC=AC||new(window.AudioContext||window.webk
  const S_={build:()=>{tone(392,0,.12,'square',.06);tone(523,.1,.2,'square',.06)},coin:()=>{tone(988,0,.08,'square',.05);tone(1319,.08,.22,'square',.05)},solve:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.25,'triangle',.12)),paper:()=>{tone(660,0,.1,'sine',.1);tone(880,.1,.3,'sine',.1)},warn:()=>{tone(220,0,.22,'sawtooth',.06);tone(165,.22,.35,'sawtooth',.06)},tick:()=>tone(1400,0,.03,'square',.03),stamp:()=>{tone(110,0,.14,'square',.16);tone(70,.02,.2,'sine',.2);tone(900,.12,.08,'triangle',.06)},win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.4,'triangle',.13)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,i*.18,.4,'triangle',.11))};
  S_[k]?.()}
 
+const HEX=/^#[0-9a-f]{6}$/i,colOf=(v,arr)=>typeof v==='string'?(HEX.test(v)?v:arr[0]):arr[v]||arr[0];
+const GL=[['None','없음'],['Round','동그란'],['Square','네모'],['Rimless','무테'],['Half-rim','반테']];
+function glasses(g){g=+g||0;if(!g)return'';
+ if(g===1)return`<g stroke="#2f3542" stroke-width="2" fill="none"><circle cx="42" cy="47.5" r="6"/><circle cx="58" cy="47.5" r="6"/><path d="M48 47.5h4"/></g>`;
+ if(g===2)return`<g stroke="#2f3542" stroke-width="2" fill="none" stroke-linejoin="round"><rect x="35" y="42.5" width="13.5" height="10" rx="1.6"/><rect x="51.5" y="42.5" width="13.5" height="10" rx="1.6"/><path d="M48.5 46.5h3"/></g>`;
+ if(g===3)return`<g><rect x="35.5" y="42.8" width="12.5" height="9.8" rx="4" fill="#d6ecfa" fill-opacity=".45" stroke="#8d98a5" stroke-width="1"/><rect x="52" y="42.8" width="12.5" height="9.8" rx="4" fill="#d6ecfa" fill-opacity=".45" stroke="#8d98a5" stroke-width="1"/><path d="M38 45l2.5-1.2M54.5 45l2.5-1.2" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M48 45.5h4" stroke="#8d98a5" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>`;
+ return`<g fill="none" stroke-linecap="round"><path d="M35.5 52Q35.5 53 37 53h9.5q1.5 0 1.5-1.5M52 51.5q0 1.5 1.5 1.5H63q1.5 0 1.5-1" stroke="#b9c2cc" stroke-width=".8"/><path d="M35 46.5V44q0-1.5 1.5-1.5h10q1.5 0 1.5 1.5v2.5M52 46.5V44q0-1.5 1.5-1.5h10q1.5 0 1.5 1.5v2.5" stroke="#2f3542" stroke-width="2.6"/><path d="M48 45h4" stroke="#2f3542" stroke-width="1.8"/></g>`}
 function avatar(a,cas){
- const hc=HC[a.hc],sk=SK[a.sk],su=cas?CAS[a.su%CAS.length]:SU[a.su];let back='',front='';
+ const hc=colOf(a.hc,HC),sk=SK[a.sk]||SK[0],su=cas?CAS[(+a.su||0)%CAS.length]:colOf(a.su,SU);let back='',front='';
  const fr=`<path d="M28 41Q30 20 50 19Q70 20 72 41Q65 30 50 29Q35 30 28 41Z" fill="${hc}"/>`;
  if(a.h===0)front=`<path d="M28 44Q27 17 50 17Q73 17 72 44Q69 30 50 29Q33 29 28 44Z" fill="${hc}"/>`;
  if(a.h===1)front=`<path d="M27 46Q25 15 52 15Q76 17 73 46Q71 31 62 26Q50 35 29 35Z" fill="${hc}"/>`;
  if(a.h===2){back=`<path d="M25 52Q21 14 50 14Q79 14 75 52L72 64H28Z" fill="${hc}"/>`;front=fr}
  if(a.h===3){back=`<path d="M25 50Q21 14 50 14Q79 14 75 50L77 90Q50 96 23 90Z" fill="${hc}"/>`;front=fr}
  if(a.h===4){back=`<circle cx="50" cy="16" r="10" fill="${hc}"/>`;front=`<path d="M28 44Q27 19 50 19Q73 19 72 44Q66 29 50 28Q34 29 28 44Z" fill="${hc}"/>`}
- const acc=cas?'':a.ac===0?`<path d="M47.5 75h5l2 4-4.5 13-4.5-13z" fill="#ff6b2c"/>`:a.ac===1?`<path d="M37 72q13 9 26 0l-1 7q-12 6-24 0z" fill="#ff6b2c"/><path d="M55 77l4 10-5-2z" fill="#e2551b"/>`:'';
- return `<svg viewBox="0 0 100 100" aria-hidden="true">${back}<rect x="43" y="60" width="14" height="15" rx="5" fill="${sk}"/><path d="M12 102Q12 75 50 72Q88 75 88 102Z" fill="${su}"/>${cas?`<path d="M42 73q8 7 16 0" fill="${sk}"/>`:`<path d="M40 73L50 91L60 73Z" fill="#fff"/><circle cx="66" cy="84" r="2.6" fill="#f2b632"/>`}${acc}<circle cx="28" cy="47" r="4.5" fill="${sk}"/><circle cx="72" cy="47" r="4.5" fill="${sk}"/>${a.g&&!cas?'<circle cx="28" cy="52.5" r="1.6" fill="#f2b632"/><circle cx="72" cy="52.5" r="1.6" fill="#f2b632"/>':''}<circle cx="50" cy="45" r="22" fill="${sk}"/>${front}${a.g?`<path d="M38 40.8q3.5-1.8 7-.4M55 40.4q3.5-1.4 7 .4" stroke="${hc}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M39.2 45.4l-2-1.6M40.6 44.6l-1.2-2M60.8 45.4l2-1.6M59.4 44.6l1.2-2" stroke="#2a2320" stroke-width="1.1" stroke-linecap="round"/>`:`<path d="M38 40.5h7M55 40.5h7" stroke="${hc}" stroke-width="2.4" stroke-linecap="round"/>`}<ellipse cx="42" cy="47.5" rx="2.4" ry="3" fill="#2a2320"/><ellipse cx="58" cy="47.5" rx="2.4" ry="3" fill="#2a2320"/><circle cx="36.5" cy="54" r="3.5" fill="#ff7a7a" opacity=".25"/><circle cx="63.5" cy="54" r="3.5" fill="#ff7a7a" opacity=".25"/><path d="M44 55.5Q50 61 56 55.5" stroke="${a.g?'#d9455a':'#8a4b3a'}" stroke-width="${a.g?2.8:2.4}" fill="none" stroke-linecap="round"/>${a.gl?`<g stroke="#2f3542" stroke-width="2" fill="none"><circle cx="42" cy="47.5" r="6"/><circle cx="58" cy="47.5" r="6"/><path d="M48 47.5h4"/></g>`:''}</svg>`;
+ const tc=colOf(a.tc||0,TC),acc=cas?'':a.ac===0?`<path d="M47.5 75h5l2 4-4.5 13-4.5-13z" fill="${tc}"/>`:a.ac===1?`<path d="M37 72q13 9 26 0l-1 7q-12 6-24 0z" fill="${tc}"/><path d="M55 77l4 10-5-2z" fill="${tc}"/><path d="M55 77l4 10-5-2z" fill="#000" opacity=".18"/>`:'';
+ return `<svg viewBox="0 0 100 100" aria-hidden="true">${back}<rect x="43" y="60" width="14" height="15" rx="5" fill="${sk}"/><path d="M12 102Q12 75 50 72Q88 75 88 102Z" fill="${su}"/>${cas?`<path d="M42 73q8 7 16 0" fill="${sk}"/>`:`<path d="M40 73L50 91L60 73Z" fill="#fff"/><circle cx="66" cy="84" r="2.6" fill="#f2b632"/>`}${acc}<circle cx="28" cy="47" r="4.5" fill="${sk}"/><circle cx="72" cy="47" r="4.5" fill="${sk}"/>${a.g&&!cas?'<circle cx="28" cy="52.5" r="1.6" fill="#f2b632"/><circle cx="72" cy="52.5" r="1.6" fill="#f2b632"/>':''}<circle cx="50" cy="45" r="22" fill="${sk}"/>${front}${a.g?`<path d="M38 40.8q3.5-1.8 7-.4M55 40.4q3.5-1.4 7 .4" stroke="${hc}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M39.2 45.4l-2-1.6M40.6 44.6l-1.2-2M60.8 45.4l2-1.6M59.4 44.6l1.2-2" stroke="#2a2320" stroke-width="1.1" stroke-linecap="round"/>`:`<path d="M38 40.5h7M55 40.5h7" stroke="${hc}" stroke-width="2.4" stroke-linecap="round"/>`}<ellipse cx="42" cy="47.5" rx="2.4" ry="3" fill="#2a2320"/><ellipse cx="58" cy="47.5" rx="2.4" ry="3" fill="#2a2320"/><circle cx="36.5" cy="54" r="3.5" fill="#ff7a7a" opacity=".25"/><circle cx="63.5" cy="54" r="3.5" fill="#ff7a7a" opacity=".25"/><path d="M44 55.5Q50 61 56 55.5" stroke="${a.g?'#d9455a':'#8a4b3a'}" stroke-width="${a.g?2.8:2.4}" fill="none" stroke-linecap="round"/>${glasses(a.gl)}</svg>`;
 }
-const citizen=k=>({g:k%2,h:k%2?[2,3,4][k%3]:[0,1][(k>>1)%2],hc:(k*3)%4,sk:(k*7)%3,su:k%5,gl:k%3===0?1:0,ac:2});
+const citizen=k=>({g:k%2,h:k%2?[2,3,4][k%3]:[0,1][(k>>1)%2],hc:(k*3)%4,sk:(k*7)%3,su:k%5,gl:k%3===0?1+(k>>2)%4:0,ac:2});
 
 // ── 지도 (보로노이 + 서울 외곽선 클립)
 const smooth=(p,closed)=>{const n=p.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],f=v=>v.toFixed(1);let d;
@@ -521,8 +540,8 @@ function newGame(name,av,pledge,diff=1){
  const raw={eco:0,env:0,wel:0,tra:0,cul:0};
  for(const d of DIST){const sl=[null,null,null];let pa=0;(pre[d.id]||[]).forEach((t,i)=>{sl[i]={t,b:-1,d:-1,lv:1};if(t==='apt')pa++;for(const k in BT[t].e)raw[k]+=BT[t].e[k]});S.dist[d.id]={pop:d.pop-pa*6,mod:0,slots:sl,solved:false}}
  const tgt={eco:11.5,env:-5,wel:-5,tra:-5,cul:0};for(const k of KS)S.bonus[k]=tgt[k]-raw[k];
- S.hist.push(Math.round(calc().app));genMW();newTask();save();render();snd('win');
- toast(L([`Mayor ${name} takes office! 48 months on the clock.`,`${name} 시장 취임! 임기는 48개월이에요.`]));
+ S.tut=G.tut?-1:0;S.hist.push(Math.round(calc().app));genMW();newTask();save();render();snd('win');
+ toast(L([`Mayor ${name} takes office! A 4-year term (48 turns) begins.`,`${name} 시장 취임! 4년 임기(48턴)가 시작돼요.`]));
 }
 function genMW(){let n=(S.turn%12===0?1:0)+(Math.random()<.5?1:0)+(lame()&&Math.random()<.35?1:0);
  const unsolved=DIST.filter(d=>!S.dist[d.id].solved).map(d=>d.id);
@@ -573,6 +592,19 @@ function chrome(){
  $('trob').textContent=L([`Trophies ${Object.keys(G.tro).length}/${TR.length}`,`업적 ${Object.keys(G.tro).length}/${TR.length}`]);$('albb').textContent=L([`Landmarks ${Object.keys(G.lm||{}).length}/25`,`랜드마크 도감 ${Object.keys(G.lm||{}).length}/25`]);
  $('newg').textContent=L(['New game','새 게임']);
 }
+function tutAdv(){if(S.tut==null||S.tut<0)return;const t=S.tut;
+ if(t===0&&(S.slot!=null&&!S.dist[S.sel].slots[S.slot]||S.built>0))S.tut=1;
+ if(S.tut===1&&S.built>0)S.tut=2;
+ if(S.tut===2&&!S.pending.length)S.tut=3;
+ if(S.tut===3&&S.turn>=1)S.tut=4;
+ if(S.tut!==t)save()}
+function coach(){if(S.tut==null||S.tut<0||S.over)return'';
+ const T=[['Each district has a local issue (the yellow box). Tap an <b>empty lot</b> below to start building.','구마다 현안이 있어요(노란 상자). 아래 <b>빈 땅</b>을 눌러 건설을 시작하세요.'],
+  ['Pick a building. The <b>highlighted</b> ones settle this district’s issue once finished.','건물을 고르세요. <b>반짝이는</b> 건물을 완공하면 이 구의 현안이 해결돼요.'],
+  ['Construction takes about 2 months. Now open the <b>Inbox</b> tab and answer every complaint.','공사는 약 2개월 걸려요. 이제 <b>민원</b> 탭에서 들어온 민원을 처리해 보세요.'],
+  ['Press <b>Next month ▶</b> at the bottom. Each turn is one month: it brings tax revenue and moves construction along.','아래 <b>다음 달 ▶</b> 버튼을 누르세요. 1턴은 한 달이에요. 매달 세입이 들어오고 공사가 진행돼요.'],
+  ['That’s the loop: build, answer complaints, next month. Finish your 4-year term (48 turns) with <b>approval 50%+</b> to win re-election. More tabs unlock over the next few months.','이게 기본 흐름이에요: 건설 → 민원 처리 → 다음 달. 4년 임기(48턴)를 마칠 때 <b>지지율 50% 이상</b>이면 재선! 다른 탭은 몇 달에 걸쳐 차례로 열려요.']];
+ const i=S.tut;return`<div class="coach"><div class="ch"><b>${L(['Tutorial','튜토리얼'])} ${i+1}/5</b><button class="lnk" data-tut="skip">${L(['Skip','건너뛰기'])}</button></div><p>${L(T[i])}</p>${i===4?`<button class="btn pri" data-tut="done" style="width:100%">${L(['Got it!','알겠어요!'])}</button>`:''}</div>`}
 function render(){
  chrome();
  if(!S){drawMap(null);$('who').textContent=L(['Mayor of Seoul','서울시장']);return}
@@ -590,16 +622,18 @@ function render(){
  drawMap(c);
  $('chips').innerHTML=DIST.map(d=>`<button class="chip ${S.sel===d.id?'on':''} ${S.dist[d.id].solved?'ok':''}" data-d="${d.id}">${L(d.sn)}</button>`).join('');
  const TB=[['area',['Districts','구역']],['mw',['Inbox','민원']],['pol',['Policy','정책']],['goal',['Goals','목표']],['stat',['Stats','현황']]];
- $('tabs').innerHTML=TB.map(([k,n])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${L(n)}${k==='mw'&&S.pending.length?`<b>${S.pending.length}</b>`:''}</button>`).join('');
+ if(isLk(tab))tab='area';
+ $('tabs').innerHTML=TB.map(([k,n])=>`<button class="tab ${tab===k?'on':''} ${isLk(k)?'lock':''} ${S.tut===2&&k==='mw'&&tab!=='mw'?'pulse':''}" data-t="${k}">${isLk(k)?'🔒 ':''}${L(n)}${k==='mw'&&S.pending.length?`<b>${S.pending.length}</b>`:''}</button>`).join('');
  $('next').textContent=S.over?L(['See results','결과 보기']):S.pending.length?L([`Next month ▶ (${S.pending.length} open)`,`다음 달 ▶ (민원 ${S.pending.length}건 남음)`]):L(['Next month ▶','다음 달 ▶']);
- $('panel').innerHTML=({area:pArea,mw:pMw,pol:pPol,goal:pGoal,stat:pStat})[tab](c);
+ tutAdv();$('next').classList.toggle('pulse',S.tut===3);
+ $('panel').innerHTML=coach()+({area:pArea,mw:pMw,pol:pPol,goal:pGoal,stat:pStat})[tab](c);
 }
 function pArea(c){
  const id=S.sel,d=DM[id],st=S.dist[id];
  const has=new Set(st.slots.filter(active).map(s=>s.t)),ing=new Set(st.slots.filter(s=>s&&!active(s)).map(s=>s.t));
  let h=`<div class="dh"><h2>${dn(id)}</h2><span>${L(['Pop.','인구'])} <b class="num">${popS(c.dpop[id])}</b> · ${L(['Mood','만족도'])} <b class="num" style="color:${satC(c.sat[id])}">${Math.round(c.sat[id])}</b></span></div>`;
  h+=`<div class="issue ${st.solved?'ok':''}"><span class="st">${st.solved?L(['Resolved','해결']):L(['Unresolved','미해결'])}</span><h3>${L(d.issue)}</h3><p>${L(d.desc)}</p><div class="need">${st.solved?`<span class="y">${L(['District mood +12 for good','구 만족도 영구 +12'])}</span>`:`<span style="box-shadow:none;background:none;padding:0">${L(['Build any one:','하나만 완공하면 해결:'])}</span>`+[...d.need,'lm'].map(t=>`<span class="${ing.has(t)?'w':''}">${ing.has(t)?'⏳ ':''}${t==='lm'?'★ ':''}${bn(t,id)}</span>`).join(`<span style="box-shadow:none;background:none;padding:0">${L(['or','또는'])}</span>`)}</div></div><div class="slots">`;
- st.slots.forEach((s,i)=>{if(!s){h+=`<button class="slot ${S.slot===i?'on':''}" data-s="${i}">${ic('lot')}${L(['Empty lot','빈 땅'])}<em>${L(['Tap to build','눌러서 건설'])}</em></button>`;return}
+ st.slots.forEach((s,i)=>{if(!s){h+=`<button class="slot ${S.slot===i?'on':''} ${S.tut===0?'pulse':''}" data-s="${i}">${ic('lot')}${L(['Empty lot','빈 땅'])}<em>${L(['Tap to build','눌러서 건설'])}</em></button>`;return}
   const up=s.lv===2,upIng=up&&s.ud>S.turn;
   h+=`<button class="slot full ${S.slot===i?'on':''}" data-s="${i}">${s.t==='lm'?'<span class="lmk">★</span>':''}${up?`<span class="lv">Lv.2</span>`:''}${ic(building(s)?'crane':s.t,id)}${esc(bn(s.t,id))}${building(s)?`<em>${L([`Building · ${s.d-S.turn} mo left`,`공사 중 · ${s.d-S.turn}개월 남음`])}</em>`:upIng?`<em>${L(['Upgrading','증축 중'])}</em>`:''}</button>`});
  h+='</div>';
@@ -608,7 +642,7 @@ function pArea(c){
  if(s){const b=B(s.t,id),ingB=building(s),full=s.b===S.turn,canUp=active(s)&&s.lv!==2,uc=upCost(s,id);
   return h+`<div class="list"><div class="bc">${ic(s.t,id)}<div><h3>${esc(bn(s.t,id))}${s.lv===2?' · Lv.2':''}</h3><p>${bfx(s.t,id,s.lv===2?1.5:1)}</p></div><div class="acts">${canUp?`<button class="btn pri" data-up="1" ${S.budget<uc||S.over?'disabled':''}>${L(['Upgrade','증축'])} ${money(uc)}</button>`:''}<button class="btn" data-demo="1" ${S.over?'disabled':''}>${ingB?L(['Cancel','공사 취소']):L(['Demolish','철거'])}</button></div></div></div><p class="hint">${ingB?(full?L([`Cancel this month for a full ${money(b.c)} refund.`,`이번 달에 취소하면 ${money(b.c)}을 모두 돌려받아요.`]):L([`Cancel now for a 50% refund (${money(Math.round(b.c*.5))}).`,`지금 취소하면 50%(${money(Math.round(b.c*.5))})만 돌려받아요.`])):canUp?L(['Upgrades take 2 months. Effects, mood and upkeep ×1.5.','증축은 2개월 걸려요. 효과·만족·유지비 1.5배.']):L([`Demolish for a ${money(Math.round(b.c*.3))} refund.`,`철거하면 ${money(Math.round(b.c*.3))}을 돌려받아요.`])}</p>`}
  const hasLm=st.slots.some(x=>x&&x.t==='lm');
- return h+'<div class="list">'+Object.keys(BT).filter(t=>t!=='lm'||!hasLm).map(t=>{const k=cost(t,id),hi=k>B(t,id).c;return`<div class="bc">${ic(t,id)}<div><h3>${t==='lm'?'★ ':''}${bn(t,id)}${t==='lm'&&!(G.lm||{})[id]?` <span class="newb">${L(['NEW','미수집'])}</span>`:''}</h3><p>${bfx(t,id)}</p></div><button class="btn ${S.budget>=k?'pri':''}" data-b="${t}" ${S.budget<k||S.over?'disabled':''}>${money(k)}${hi?' ▲':''}</button></div>`}).join('')+'</div>';
+ return h+'<div class="list">'+Object.keys(BT).filter(t=>t!=='lm'||!hasLm).map(t=>{const k=cost(t,id),hi=k>B(t,id).c;return`<div class="bc ${S.tut===1&&d.need.includes(t)?'pulse':''}">${ic(t,id)}<div><h3>${t==='lm'?'★ ':''}${bn(t,id)}${t==='lm'&&!(G.lm||{})[id]?` <span class="newb">${L(['NEW','미수집'])}</span>`:''}</h3><p>${bfx(t,id)}</p></div><button class="btn ${S.budget>=k?'pri':''}" data-b="${t}" ${S.budget<k||S.over?'disabled':''}>${money(k)}${hi?' ▲':''}</button></div>`}).join('')+'</div>';
 }
 function pMw(){
  if(!S.pending.length)return`<p class="hint">${L([`All complaints handled for now. Resolved so far: ${S.solved}.`,`지금 들어온 민원을 모두 처리했어요. 지금까지 해결한 민원 ${S.solved}건.`])}</p>`;
@@ -679,6 +713,8 @@ function nextTurn(){
  if(S.turn===36){if(calc().app>=70){S.teflon=true;unlock('teflon');lines.push(`<b class="pl">${L(['Teflon Administration!','철옹성 시정!'])}</b> ${L(['Your popularity holds off the lame duck for 3 months, with no construction surcharges.','높은 인기 덕에 레임덕이 3개월 미뤄지고 건설비 할증도 없어요.'])}`)}
   else{warn=true;lines.push(`<b class="mi">${L(['Lame-duck alert!','레임덕 경보!'])}</b> ${L(['Big builds cost +30%, complaints and neglect penalties double. Consider the Last-Minute Gamble in Policy.','대형 건물 +30%, 민원·방치 페널티 2배. 정책 탭의 승부수를 고려해 보세요.'])}`)}}
  if(S.turn===39&&S.teflon)lines.push(L(['The lame duck finally arrives (still no surcharges).','드디어 레임덕이 찾아왔어요 (건설비 할증은 없음).']));
+ const opened=Object.keys(UNL).filter(k=>UNL[k]===S.turn),UD={goal:['Goals tab unlocked: track your pledge, annual audits and tasks.','목표 탭이 열렸어요: 공약·연말평가·과업을 확인하세요.'],pol:['Policy tab unlocked: set the tax rate and a flagship priority.','정책 탭이 열렸어요: 세율과 역점 사업을 정할 수 있어요.'],stat:['Stats tab unlocked: indicators, finances and approval history.','현황 탭이 열렸어요: 도시 지표·재정·지지율 추이.']};
+ opened.forEach(k=>lines.push(`<b class="pl">🔓 ${L(UD[k])}</b>`));
  const now=Math.round(calc().app);S.hist.push(now);
  if(mo===12)lines.push(`<b>${L([`Year ${y} year-end poll: ${now}%`,`${y}년차 연말 여론조사: ${now}%`])}</b>`);
  if(S.budget<0)lines.push(`<span class="mi">${L(['Deficit! Residents are getting nervous.','적자 재정! 시민들이 불안해해요.'])}</span>`);
@@ -687,7 +723,7 @@ function nextTurn(){
  if(solvedN()>=10)unlock('solver');if(lmN()>=5)unlock('lm5');
  save();render();
  head=head||(now>prev?L([`City Hall on a roll: approval hits ${now}%`,`시정 순항, 지지율 ${now}% 기록`]):now<prev?L([`Public mood sours: approval slips to ${now}%`,`민심 흔들, 지지율 ${now}%로 하락`]):L([`Treading water at ${now}%`,`시정 제자리걸음, 지지율 ${now}%`]));
- const notable=end||mo%3===0||er||solvedNow.length||ai>=0||S.turn===36||(S.turn===39&&S.teflon)||lmDone.length;
+ const notable=end||opened.length||mo%3===0||er||solvedNow.length||ai>=0||S.turn===36||(S.turn===39&&S.teflon)||lmDone.length;
  const report=()=>{if(!notable){toast(`${turnLabel(S.turn-1)} · ${L(['Net','순수지'])} ${smoney(c0.net)}${done?L([` · ${done} completed`,` · 완공 ${done}동`]):''}${pen?L([` · ${pen} ignored`,` · 방치 민원 ${pen}건`]):''}`);snd('tick');setTimeout(maybeProposal,0);return}snd(warn?'warn':'paper');modal(()=>({html:`<div class="mast"><span>${L(['The Hangang Times','한강일보'])}</span><span>${turnLabel(S.turn-1)}</span></div><h2>${esc(head)}</h2>${lines.map(l=>`<p>${l}</p>`).join('')}<p>${L(['Approval','지지율'])} <b class="num">${prev}%</b> → <b class="num" style="color:${satC(now)}">${now}%</b></p>`,btns:[{l:end?L(['See your legacy','임기 결과 보기']):L(['Next month','다음 달로']),p:1,f:()=>{if(end)setTimeout(ending,0);else setTimeout(maybeProposal,0)}}]}));};
  if(lmDone.length)celebrate(lmDone,report);else report();
 }
@@ -751,8 +787,8 @@ function trophies(back){
  modal(()=>({html:`<h2>${L(['Trophies','업적 도감'])} <span class="num" style="font-size:18px;color:var(--mute)">${Object.keys(G.tro).length}/${TR.length}</span></h2><div class="tro">${TR.map(([id,n,d])=>`<div class="${G.tro[id]?'on':'off'}"><b>${L(n)}</b>${L(d)}${G.tro[id]?`<br><small>${G.tro[id]}</small>`:''}</div>`).join('')}</div>`,btns:[{l:L(['Back','돌아가기']),p:1,f:()=>{if(back){back();return false}}}]}));
 }
 function editorHTML(){
- const a=draft,P=(k,arr,sw)=>`<div class="pick">${arr.map((v,i)=>`<button class="${sw?'sw ':''}${a[k]===i?'on':''}" data-av="${k}" data-v="${i}" ${sw?`style="background:${v}" aria-label="${i+1}"`:''}>${sw?'':L(v)}</button>`).join('')}</div>`;
- return`<div class="edit"><div class="av">${avatar(a)}</div><div class="opts2"><label>${L(['Gender','성별'])}</label>${P('g',[['Male','남성'],['Female','여성']])}<label>${L(['Hair','헤어'])}</label>${P('h',HAIR)}<label>${L(['Hair color','머리색'])}</label>${P('hc',HC,1)}<label>${L(['Skin','피부'])}</label>${P('sk',SK,1)}<label>${L(['Suit','정장'])}</label>${P('su',SU,1)}<label>${L(['Accent','포인트'])}</label>${P('ac',ACC)}<label>${L(['Glasses','안경'])}</label>${P('gl',[['No','없음'],['Yes','있음']])}</div></div>`;
+ const a=draft,cu=k=>typeof a[k]==='string'&&HEX.test(a[k]),P=(k,arr,sw,cx)=>`<div class="pick">${arr.map((v,i)=>`<button class="${sw?'sw ':''}${a[k]===i?'on':''}" data-av="${k}" data-v="${i}" ${sw?`style="background:${v}" aria-label="${i+1}"`:''}>${sw?'':L(v)}</button>`).join('')}${cx?`<label class="sw cust ${cu(k)?'on':''}" style="${cu(k)?`background:${a[k]}`:''}" title="${L(['Pick any color','직접 고르기'])}"><span>🎨</span><input type="color" data-avc="${k}" value="${cu(k)?a[k]:colOf(a[k],arr)}" aria-label="${L(['Pick any color','직접 고르기'])}"></label>`:''}</div>`;
+ return`<div class="edit"><div class="av">${avatar(a)}</div><div class="opts2"><label>${L(['Gender','성별'])}</label>${P('g',[['Male','남성'],['Female','여성']])}<label>${L(['Hair','헤어'])}</label>${P('h',HAIR)}<label>${L(['Hair color','머리색'])}</label>${P('hc',HC,1,1)}<label>${L(['Skin','피부'])}</label>${P('sk',SK,1)}<label>${L(['Suit','정장'])}</label>${P('su',SU,1,1)}<label>${L(['Accent','포인트'])}</label>${P('ac',ACC)}${a.ac!==2?`<label>${L(['Accent color','포인트 색'])}</label>${P('tc',TC,1,1)}`:''}<label>${L(['Glasses','안경'])}</label>${P('gl',GL)}</div></div>`;
 }
 
 // ── 시정 긴급 제안 (수락 / 거절 / 보류)
@@ -805,8 +841,8 @@ function celebrate(ids,then){
 }
 function startScreen(force){
  const sv=!force&&load();
- draft=sv&&sv.av?{g:0,...sv.av}:{g:0,h:1,hc:0,sk:0,su:0,ac:0,gl:0};draftName=sv?sv.name:'';draftPledge='bal';draftDiff=1;
- modal(()=>({html:`<div class="mtop"><span class="jua" style="color:var(--mute)">${L(['Seoul City Hall','서울특별시청'])}</span><div class="seg"><button data-lang="en" class="${G.lang!=='ko'?'on':''}">EN</button><button data-lang="ko" class="${G.lang==='ko'?'on':''}">KO</button></div></div><h2 class="ttl">${L(['Mayor of Seoul: 4 Years','서울시장 4년'])}</h2><p>${L(['Forty-eight months. Twenty-five districts. One city of ten million opinions. Build, budget, answer complaints, and win re-election.','48개월, 25개 구, 천만 개의 의견. 건물을 짓고, 예산을 꾸리고, 민원을 해결해 재선에 도전하세요.'])}</p>
+ draft=sv&&sv.av?{g:0,...sv.av}:{g:0,h:1,hc:0,sk:0,su:0,ac:0,tc:0,gl:0};draftName=sv?sv.name:'';draftPledge='bal';draftDiff=1;
+ modal(()=>({html:`<div class="mtop"><span class="jua" style="color:var(--mute)">${L(['Seoul City Hall','서울특별시청'])}</span><div class="seg"><button data-lang="en" class="${G.lang!=='ko'?'on':''}">EN</button><button data-lang="ko" class="${G.lang==='ko'?'on':''}">KO</button></div></div><h2 class="ttl">${L(['Mayor of Seoul: 4 Years','서울시장 4년'])}</h2><p>${L(['Four years, 48 turns. Twenty-five districts. One city of ten million opinions. Build, budget, answer complaints, and win re-election.','4년 임기(48턴), 25개 구, 천만 개의 의견. 건물을 짓고, 예산을 꾸리고, 민원을 해결해 재선에 도전하세요.'])}</p>
  <label for="nm" class="jua" style="display:block;margin-top:12px;font-size:17px">${L(['Your name','시장 이름'])}</label><input type="text" id="nm" maxlength="12" placeholder="${L(['Enter your name','이름을 입력하세요'])}" value="${esc(draftName)}">
  ${editorHTML()}
  <div class="sec" style="margin-top:14px">${L(['Difficulty','난이도'])}</div><div class="row">${DIFF.map((d,i)=>`<button class="btn ${draftDiff===i?'on':''}" data-df="${i}">${L(d.n)}</button>`).join('')}</div><p class="note" style="margin:6px 0 0">${L(DIFF[draftDiff].d)}</p><div class="sec" style="margin-top:14px">${L(['Pick your campaign pledge','취임 핵심 공약 선택'])}</div><div class="pls">${PLEDGE.map(p=>`<button class="plc ${draftPledge===p.id?'on':''}" data-pl="${p.id}"><b>${L(p.n)}</b>${L(p.d)}</button>`).join('')}</div>`,
@@ -818,7 +854,8 @@ const M=$('modal');let cur=null;
 function modal(fn){cur=fn;paint()}
 function paint(){if(!cur)return;const{html,btns}=cur();M._b=btns;const sc=M.querySelector('.mbox')?.scrollTop||0;
  M.innerHTML=`<div class="mbox card" role="dialog" aria-modal="true">${html}<div class="mbtns">${btns.map((b,i)=>`<button class="btn ${b.p?'pri':''} ${b.cls||''}" data-i="${i}">${b.l}</button>`).join('')}</div></div>`;M.hidden=false;M.querySelector('.mbox').scrollTop=sc}
-M.oninput=e=>{if(e.target.id==='nm')draftName=e.target.value};
+M.oninput=e=>{if(e.target.id==='nm')draftName=e.target.value;const c=e.target.closest('[data-avc]');if(c&&draft&&HEX.test(c.value)){draft[c.dataset.avc]=c.value.toLowerCase();const pv=M.querySelector('.edit .av');if(pv)pv.innerHTML=avatar(draft);const lb=c.parentNode;lb.style.background=c.value;M.querySelectorAll(`[data-av="${c.dataset.avc}"]`).forEach(b=>b.classList.remove('on'));lb.classList.add('on')}};
+M.onchange=e=>{const c=e.target.closest('[data-avc]');if(c&&draft&&HEX.test(c.value)){draft[c.dataset.avc]=c.value.toLowerCase();snd('tick')}};
 M.onclick=e=>{
  const av=e.target.closest('[data-av]');if(av){const k=av.dataset.av,v=+av.dataset.v;if(k==='g'&&draft.g!==v)draft.h=v?3:1;draft[k]=v;snd('tick');paint();return}
  const pl=e.target.closest('[data-pl]');if(pl){draftPledge=pl.dataset.pl;snd('tick');paint();return}
@@ -829,13 +866,14 @@ M.onclick=e=>{
 
 $('langSeg').onclick=e=>{const b=e.target.closest('[data-lang]');if(b){G.lang=b.dataset.lang;saveG();render()}};
 $('mute').onclick=()=>{G.mute=!G.mute;saveG();render();snd('tick')};
-$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&S){tab=b.dataset.t;snd('tick');render()}};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&S){const k=b.dataset.t;if(isLk(k)){toast(L([`Opens in month ${UNL[k]+1}`,`${UNL[k]+1}개월차에 열려요`]));snd('tick');return}tab=k;snd('tick');render()}};
 $('chips').onclick=e=>{const b=e.target.closest('[data-d]');if(b&&S){S.sel=b.dataset.d;S.slot=null;tab='area';snd('tick');render()}};
 $('map').onclick=e=>{const p=e.target.closest('[data-d]');if(!p||!S)return;if(S.sel!==p.dataset.d)S.slot=null;S.sel=p.dataset.d;tab='area';snd('tick');render();document.querySelector(`.chip[data-d="${S.sel}"]`)?.scrollIntoView({block:'nearest',inline:'center'})};
 $('me').onclick=()=>{if(S)dressRoom()};
 $('trob').onclick=()=>trophies();$('albb').onclick=()=>album();
 $('panel').onclick=e=>{
  const el=e.target.closest('button');if(!el||!S)return;const ds=el.dataset,st=S.dist[S.sel],id=S.sel;
+ if(ds.tut){if(ds.tut==='skip'||S.tut>=4){S.tut=-1;G.tut=1;saveG();if(ds.tut!=='skip')toast(L(['Good luck, Mayor!','행운을 빌어요, 시장님!']))}snd('tick');save();render();return}
  if(ds.s!=null){S.slot=S.slot===+ds.s?null:+ds.s;snd('tick')}
  else if(ds.b){const k=cost(ds.b,id);if(S.budget<k||S.over)return;S.budget-=k;st.slots[S.slot]={t:ds.b,b:S.turn,d:S.turn+dur(ds.b),lv:1,paid:k};S.built++;S.cnt.built=(S.cnt.built||0)+1;if(ds.b==='park')S.cnt.park++;if(ds.b==='subway')S.cnt.subway++;if(ds.b==='library'||ds.b==='hall')S.cnt.cul++;toast(L([`Ground broken: ${bn(ds.b,id)} in ${dn(id)}!`,`${dn(id)}에 ${bn(ds.b,id)} 착공!`]));snd('build')}
  else if(ds.up){const s=st.slots[S.slot],k=upCost(s,id);if(S.budget<k||S.over)return;S.budget-=k;s.lv=2;s.ud=S.turn+2;S.cnt.upg++;if(S.cnt.upg>=5)unlock('upg5');toast(L([`${bn(s.t,id)} upgrade underway`,`${bn(s.t,id)} 증축 시작`]));snd('build')}
